@@ -1,0 +1,21 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Configuração local do VS Code
+.vscode/settings.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Arquivos locais e temporários
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

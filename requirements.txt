@@ -1,0 +1,10 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+ipykernel
