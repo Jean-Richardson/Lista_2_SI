@@ -26,46 +26,44 @@ Foram avaliadas três arquiteturas ao longo de até 50 épocas com monitoramento
 
 | Topologia | Camadas Ocultas | Melhor Época | Menor Loss de Validação |
 | :--- | :--- | :---: | :---: |
-| **T1** | `[64]` | 45 | `0,0119` |
-| **T2** | `[128, 64]` | 25 | `0,0106` |
-| **T3** | `[256, 128, 64]` | 16 | `0,0103` |
+| **T1** | `[64]` | 45 | `0,0117` |
+| **T2** | `[128, 64]` | 13 | `0,0113` |
+| **T3** | `[256, 128, 64]` | 9 | `0,0121` |
 
-**Topologia selecionada:** A arquitetura **T3 — `[256, 128, 64]`** obteve o menor erro de validação (`0,0103`) e foi escolhida automaticamente para a avaliação final. Em relação à T1, ela reduziu a loss de validação em aproximadamente `15,1%`.
+**Topologia selecionada:** A arquitetura **T2 — `[128, 64]`** obteve o menor erro de validação (`0,0113`) e foi escolhida automaticamente para a avaliação final. Em relação à T1, ela reduziu a loss de validação em aproximadamente `3,4%`.
 
-**Necessidade de Parada Antecipada:** O *early stopping* monitorou a perda de validação e permitiu que cada topologia retivesse os pesos da época com melhor desempenho, em vez dos pesos obtidos ao final da época 50. A T2 interrompeu o treinamento na época 35, retendo a melhor época 25; a T3 interrompeu na época 26, retendo a melhor época 16. A T1 utilizou as 50 épocas disponíveis sem atingir o critério de parada antecipada e obteve seu melhor resultado na época 45.
+**Necessidade de Parada Antecipada:** O *early stopping* monitorou a perda de validação e permitiu que cada topologia retivesse os pesos da época com melhor desempenho, em vez dos pesos obtidos ao final da época 50. A T2 interrompeu o treinamento na época 23, retendo a melhor época 13; a T3 interrompeu na época 19, retendo a melhor época 9. A T1 utilizou as 50 épocas disponíveis sem atingir o critério de parada antecipada e obteve seu melhor resultado na época 45.
 
-A curva de perda armazenada pelo notebook também permite comparar visualmente o comportamento das perdas de treino e validação da topologia vencedora. A perda de validação da T3 atingiu seu mínimo na época 16, enquanto o treinamento foi encerrado pela paciência na época 26.
+A curva de perda armazenada pelo notebook também permite comparar visualmente o comportamento das perdas de treino e validação da topologia vencedora. A perda de validação da T2 atingiu seu mínimo na época 13, enquanto o treinamento foi encerrado pela paciência na época 23.
 
 ---
 
 ## 3. Avaliação Final no Conjunto de Teste (`KDDTest+`)
 
-Aplicando a função sigmoide sobre as saídas da melhor arquitetura selecionada e utilizando o limiar padrão de `0,5`, os resultados obtidos nas 22.544 amostras do conjunto de teste foram:
-
-**Nota sobre a execução:** os valores abaixo são os resultados já salvos no notebook. Eles foram obtidos antes da correção que passou a separar treino e validação antes de ajustar o pré-processamento. Como o notebook não foi reexecutado após essa alteração, estes números ainda não validam a nova configuração sem vazamento; devem ser tratados como resultados da execução anterior.
+Aplicando a função sigmoide sobre as saídas da melhor arquitetura selecionada e utilizando o limiar padrão de `0,5`, os resultados obtidos na execução atual, com o pré-processamento ajustado apenas nos dados de treino, nas 22.544 amostras do conjunto de teste foram:
 
 | Métrica | Valor |
 | :--- | :---: |
-| **Acurácia Global** | **78,09%** |
-| **Precisão (Classe 1 – Ataque)** | **0,9229** |
-| **Recall (Classe 1 – Ataque)** | **0,6711** |
-| **F1-Score (Classe 1 – Ataque)** | **0,7771** |
+| **Acurácia Global** | **79,82%** |
+| **Precisão (Classe 1 – Ataque)** | **0,9699** |
+| **Recall (Classe 1 – Ataque)** | **0,6661** |
+| **F1-Score (Classe 1 – Ataque)** | **0,7898** |
 
 ### Matriz de Confusão
 
 | Real \ Predito | Normal (0) | Ataque (1) |
 | :--- | :---: | :---: |
-| **Normal (0)** | 8.992 | 719 |
-| **Ataque (1)** | 4.221 | 8.612 |
+| **Normal (0)** | 9.446 | 265 |
+| **Ataque (1)** | 4.285 | 8.548 |
 
 No conjunto de teste, o modelo:
 
-* classificou corretamente 8.992 conexões normais;
-* classificou corretamente 8.612 ataques;
-* produziu 719 falsos positivos;
-* produziu 4.221 falsos negativos.
+* classificou corretamente 9.446 conexões normais;
+* classificou corretamente 8.548 ataques;
+* produziu 265 falsos positivos;
+* produziu 4.285 falsos negativos.
 
-Os resultados mostram alta precisão na classe de ataque (92,29%), mas recall limitado (67,11%). Portanto, o modelo identifica corretamente a maior parte dos alertas, porém deixa passar cerca de um terço dos ataques que deveriam ser detectados.
+Os resultados mostram alta precisão na classe de ataque (96,99%), mas recall limitado (66,61%). Portanto, entre as conexões classificadas como ataque, a grande maioria realmente pertence a essa classe; ainda assim, o modelo deixa passar cerca de um terço dos ataques que deveriam ser detectados.
 
 O desempenho é explicado em parte pela maior dificuldade do conjunto `KDDTest+`: ele contém 37 tipos específicos de ataque, dos quais 17 não aparecem no conjunto de treino. Essa distribuição externa torna o recall mais relevante do que uma simples análise da acurácia global.
 
